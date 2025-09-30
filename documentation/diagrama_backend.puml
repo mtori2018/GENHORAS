@@ -1,0 +1,152 @@
+@startuml
+!theme materia
+title Diagrama de Flujo de Datos del Backend — GENHORA (Node.js / Express)
+
+skinparam componentStyle rectangle
+skinparam wrapWidth 220
+skinparam maxMessageSize 200
+skinparam rectangle {
+  RoundCorner 12
+}
+
+actor "Frontend" as FE
+
+package "Backend (Node.js / Express)" as BE {
+
+  package "API / HTTP" {
+    rectangle "Express App" as App
+    package "Routes" {
+      rectangle "puntualidadAnalysis.js" as PuntualidadRoute
+      rectangle "health.route.js" as HealthRoute
+    }
+    package "Middlewares" {
+      rectangle "Auth JWT" as MWAuth
+      rectangle "Validación (Zod/Joi)" as MWValidate
+      rectangle "CORS / RateLimit" as MWSecurity
+      rectangle "Error Handler\n(formato unificado)" as MWError
+    }
+    package "Controllers" {
+      rectangle "puntualidad.controller.js" as PuntualidadCtrl
+    }
+  }
+
+  package "Capa de Dominio" {
+    package "Services" {
+      rectangle "puntualidad.service.js" as PuntualidadService
+      rectangle "report.service.js\n(PDF/Excel)" as ReportService
+    }
+    package "Mappers / DTOs" {
+      rectangle "PuntualidadDTO\n(mapear/normalizar)" as PuntualidadDTO
+    }
+    package "Utils" {
+      rectangle "puntualidadCalculator.js\n(agregados, KPIs)" as PuntualidadCalc
+    }
+  }
+
+  package "Data Access" {
+    package "Repositories" {
+      rectangle "genhoras.repo.js\n(consultas parametrizadas)" as GenhorasRepo
+    }
+    package "Config" {
+      rectangle "db.js\n(pool, retries, timeouts)" as DBConfig
+      rectangle ".env / config/*\n(feature flags)" as EnvCfg
+    }
+  }
+
+  package "Infra Interna" {
+    rectangle "Cache (Redis)\nTTL/invalidación" as Cache <<Cache>>
+    rectangle "Job Queue (BullMQ)\nexport/precálculo" as Queue
+    rectangle "Workers\n(ETL/agregados)" as Workers
+    package "Observabilidad" {
+      rectangle "Logger (Winston/Morgan)" as Logger
+      rectangle "Métricas/Tracing\n(Prom/OTel)" as Metrics
+    }
+    rectangle "Almacenamiento de Objetos\n(reports PDF/Excel)" as ObjStore
+  }
+}
+
+database "Base de Datos\n(Oracle / SQL Server)" as DB
+
+' =================== Flujo principal (Lectura) ===================
+FE --> App : "1) GET /api/puntualidad?filtros"
+App --> MWSecurity
+MWSecurity --> MWAuth
+MWAuth --> MWValidate
+MWValidate --> PuntualidadRoute : "2) route match"
+
+PuntualidadRoute --> PuntualidadCtrl : "3) invoca controlador"
+PuntualidadCtrl --> PuntualidadService : "4) pide datos"
+
+' Cache-aside
+PuntualidadService --> Cache : "5) GET cache(key por filtros)"
+Cache --> PuntualidadService : "hit: data" #green
+
+' Miss → repo/BD
+PuntualidadService --> GenhorasRepo : "6) miss → solicita datos"
+GenhorasRepo --> DBConfig : "usa pool/config"
+DBConfig --> DB : "7) consulta parametrizada"
+DB --> DBConfig : "rows"
+DBConfig --> GenhorasRepo
+GenhorasRepo --> PuntualidadService : "8) datos crudos"
+
+' Procesamiento dominio
+PuntualidadService --> PuntualidadCalc : "9) KPIs/aggregations"
+PuntualidadCalc --> PuntualidadService
+PuntualidadService --> PuntualidadDTO : "10) mapear → DTO"
+PuntualidadDTO --> PuntualidadService
+PuntualidadService --> Cache : "11) SET cache (TTL)"
+
+' Respuesta
+PuntualidadService --> PuntualidadCtrl : "12) DTO listo"
+PuntualidadCtrl --> PuntualidadRoute
+PuntualidadRoute --> App
+App --> FE : "13) 200 OK (JSON, formato estable)"
+
+' =================== Observabilidad y errores ===================
+App --> Logger : "access log"
+PuntualidadRoute --> Logger : "eventos app"
+PuntualidadService --> Metrics : "métricas (lat, hits, cache)"
+GenhorasRepo --> Metrics : "DB latencias"
+
+PuntualidadRoute --> MWError : "throw/error"
+MWError --> FE : "HTTP 4xx/5xx (payload estándar)"
+
+' =================== Jobs y Exportaciones ===================
+FE --> PuntualidadRoute : "POST /api/puntualidad/export"
+PuntualidadRoute --> ReportService : "enqueue export job"
+ReportService --> Queue : "1) enqueue(job)"
+Queue --> Workers : "2) consume(job)"
+Workers --> GenhorasRepo : "3) lecturas masivas"
+Workers --> PuntualidadCalc : "4) agregados offline"
+Workers --> ObjStore : "5) guarda PDF/Excel"
+Workers --> Cache : "6) warm-up/invalidación"
+' (opcional webhook / polling para descarga)
+
+' =================== Notas ===================
+note right of Cache
+  Estrategia cache-aside:
+  - key = endpoint+filtros
+  - TTL (p.ej. 5–15 min)
+  - invalidación por job/scheduler
+end note
+
+note bottom of MWValidate
+  Validación estricta:
+  - rangos de fechas
+  - negocio/cecos permitidos
+  - dimension/orden válidos
+end note
+
+note right of GenhorasRepo
+  - SQL con bind variables
+  - manejo de paginación/chunks
+  - timeouts y reintentos
+end note
+
+note right of PuntualidadDTO
+  Contrato estable para frontend:
+  - campos nombrados
+  - tipos y unidades normalizados
+end note
+
+@enduml

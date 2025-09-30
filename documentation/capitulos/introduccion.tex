@@ -1,0 +1,41 @@
+\chapter{Introducción}
+
+Este capítulo inicial establece el marco contextual del proyecto GENHORA y de la presente documentación. Se define el propósito, el alcance y la audiencia del documento, así como la estructura organizativa que guiará al lector a través de sus diferentes secciones.
+
+\section{Propósito del Documento}
+El presente documento tiene como objetivo principal servir como una referencia exhaustiva y formal para el proyecto GENHORA. Su propósito fundamental es proporcionar una comprensión profunda de la arquitectura, el diseño, la implementación y el funcionamiento de la aplicación. Está meticulosamente estructurado para satisfacer las necesidades de dos audiencias clave:
+
+\begin{itemize}
+    \item \textbf{Desarrolladores e Ingenieros de Software:} Quienes requieren una visión detallada del código fuente, la estructura del backend y frontend, las interacciones entre componentes, y las directrices para el desarrollo, mantenimiento y extensión del sistema.
+    \item \textbf{Usuarios Finales y Personal Operativo:} Quienes necesitan una guía clara y práctica para la utilización efectiva de la aplicación, comprendiendo sus funcionalidades, flujos de trabajo y la interpretación de los datos presentados.
+\end{itemize}
+
+Este documento se adhiere a los principios de la norma ISO/IEC/IEEE 29119, adaptando sus directrices para asegurar una documentación coherente, precisa y de alta calidad que facilite la gestión del conocimiento y la sostenibilidad del proyecto.
+
+\section{Alcance del Proyecto}
+El proyecto GENHORA se establece como un sistema de información integral de Business Intelligence (BI) enfocado en la optimización de la gestión de recursos humanos, específicamente en el monitoreo y análisis de la asistencia, puntualidad y horas extraordinarias del personal. Su alcance abarca:
+
+\begin{itemize}
+    \item \textbf{Gestión de Datos de Asistencia:} Recopilación, procesamiento y almacenamiento de registros de marcaciones de entrada y salida de los empleados.
+    \item \textbf{Análisis de Puntualidad:} Evaluación detallada de los patrones de llegada y salida, identificación de atrasos y tempranos, y cálculo de métricas de puntualidad a nivel individual y departamental.
+    \item \textbf{Control de Horas Extra:} Registro, autorización y análisis de las horas trabajadas fuera del horario regular, permitiendo una gestión eficiente de los costos asociados.
+    \item \textbf{Visualización Interactiva:} Provisión de dashboards y reportes dinámicos a través de una interfaz de usuario intuitiva, facilitando la toma de decisiones estratégicas.
+    \item \textbf{Arquitectura Modular:} El sistema se articula en dos componentes principales:
+    \begin{itemize}
+        \item \textbf{Backend (API RESTful):} Desarrollado en Node.js con Express, responsable de la lógica de negocio, la integración con la base de datos y la exposición de los datos procesados.
+        \item \textbf{Frontend (Aplicación React):} Construido con React y Vite, encargado de la presentación de la información, la interacción del usuario y la visualización de los indicadores clave de rendimiento (KPIs).
+    \end{itemize}
+\end{itemize}
+
+El sistema GENHORA busca transformar los datos brutos de asistencia en información valiosa y accionable para la dirección y los equipos de gestión.
+
+\section{Estructura del Documento}
+Para asegurar una navegación lógica y una comprensión clara, este documento se organiza en una serie de capítulos temáticos. Cada capítulo aborda un aspecto específico del proyecto, desde la conceptualización hasta la implementación y el uso. La estructura es la siguiente:
+
+\begin{itemize}
+    \item \textbf{Capítulo 1: Introducción:} Presenta una visión general del proyecto, su propósito, alcance y la organización de este documento.
+    \item \textbf{Capítulo 2: Arquitectura del Sistema:} Describe en detalle los componentes tecnológicos, la estructura del software y las interacciones entre las distintas capas de la aplicación.
+    \item \textbf{Capítulo 3: Guía de Instalación y Despliegue:} Proporciona instrucciones técnicas para la configuración del entorno de desarrollo y el despliegue de la aplicación en un servidor de producción.
+    \item \textbf{Capítulo 4: Manual de Usuario:} Ofrece una guía funcional sobre cómo operar la aplicación, describiendo sus características y flujos de trabajo desde la perspectiva del usuario final.
+    \item \textbf{Capítulo 5: Referencia de la API:} Documenta de forma exhaustiva los endpoints de la API del backend, incluyendo parámetros, respuestas y ejemplos de uso.
+\end{itemize}

@@ -1,0 +1,36 @@
+@startuml
+!theme materia
+
+title Diagrama de Despliegue - GENHORA
+
+node "Servidor Web / CDN" as WebServer {
+  artifact "Frontend (Build Estática)" as FrontendBuild {
+    file "index.html"
+    file "assets/*.js"
+    file "assets/*.css"
+  }
+}
+
+node "Servidor de Aplicaciones" as AppServer {
+  artifact "Backend API (Node.js)" as BackendAPI {
+    folder "routes"
+    folder "services"
+    folder "repositories"
+    file "server.js"
+  }
+}
+
+database "Servidor de Base de Datos" as DBServer {
+  artifact "Base de Datos (SQL)" as DB
+}
+
+actor Usuario
+
+Usuario --> WebServer : "1. Accede a la URL de la aplicación"
+WebServer --> Usuario : "2. Sirve los archivos estáticos del Frontend"
+Usuario -> AppServer : "3. El Frontend (JS) realiza peticiones a la API"
+AppServer -> DBServer : "4. La API consulta la base de datos"
+DBServer --> AppServer : "5. Retorna los datos"
+AppServer --> Usuario : "6. La API devuelve la respuesta al Frontend"
+
+@enduml

@@ -1,0 +1,182 @@
+@startuml
+!theme materia
+title Modelo Entidad-Relación (Normalizado) — GENHORA
+
+hide circle
+skinparam linetype ortho
+
+' =================== Entidades principales ===================
+entity "Empleados" as E {
+  * id_empleado : integer <<PK>>
+  --
+  rut : varchar <<UQ>>
+  nombres : varchar
+  apellidos : varchar
+  fecha_ingreso : date
+  fecha_egreso : date?
+  estado : varchar  ' ACTIVO/INACTIVO
+}
+
+entity "Negocios" as N {
+  * id_negocio : integer <<PK>>
+  --
+  nombre : varchar
+}
+
+entity "CentrosCosto" as CC {
+  * id_centro_costo : integer <<PK>>
+  --
+  id_negocio : integer <<FK>>
+  nombre_centro : varchar
+  codigo_ceco : varchar
+}
+
+entity "AsignacionEmpleadoCC" as AECC {
+  * id_asignacion : integer <<PK>>
+  --
+  id_empleado : integer <<FK>>
+  id_centro_costo : integer <<FK>>
+  fecha_desde : date
+  fecha_hasta : date?  ' null = vigente
+}
+
+' =================== Asistencia / Programación ===================
+entity "Marcaciones" as M {
+  * id_marcacion : integer <<PK>>
+  --
+  id_empleado : integer <<FK>>
+  fecha_hora : datetime
+  id_tipo_marcacion : integer <<FK>>
+  id_dispositivo : integer <<FK>>
+  validada : boolean
+  ajustada : boolean
+}
+
+entity "TiposMarcacion" as TM {
+  * id_tipo_marcacion : integer <<PK>>
+  --
+  nombre : varchar  ' Entrada / Salida
+}
+
+entity "Dispositivos" as D {
+  * id_dispositivo : integer <<PK>>
+  --
+  tipo : varchar     ' Reloj, App, Web
+  ubicacion : varchar
+  codigo : varchar
+}
+
+entity "ProgramacionJornada" as PJ {
+  * id_programacion : integer <<PK>>
+  --
+  id_empleado : integer <<FK>>
+  fecha : date
+  hora_entrada_prog : time
+  hora_salida_prog : time
+  id_tipo_jornada : integer <<FK>>
+}
+
+entity "TiposJornada" as TJ {
+  * id_tipo_jornada : integer <<PK>>
+  --
+  nombre : varchar  ' NORMAL/LIBRE/FERIADO/FESTIVO
+}
+
+' =================== Justificaciones ===================
+entity "Justificaciones" as J {
+  * id_justificacion : integer <<PK>>
+  --
+  id_empleado : integer <<FK>>
+  fecha : date
+  id_motivo_just : integer <<FK>>
+  horas_justificadas : number
+  id_estado : integer <<FK>>
+  observacion : text
+}
+
+entity "MotivosJustificacion" as MJ {
+  * id_motivo_just : integer <<PK>>
+  --
+  nombre : varchar
+}
+
+' =================== Horas Extra ===================
+entity "HorasExtra" as HE {
+  * id_hora_extra : integer <<PK>>
+  --
+  id_empleado : integer <<FK>>
+  fecha : date
+  id_motivo_he : integer <<FK>>
+  horas_solicitadas : number
+  horas_autorizadas : number
+  id_estado : integer <<FK>>
+  aprobador_id : integer <<FK>>  ' -> Empleados.id_empleado
+  fecha_aprobacion : datetime?
+  observacion : text?
+}
+
+entity "MotivosHE" as MHE {
+  * id_motivo_he : integer <<PK>>
+  --
+  nombre : varchar
+}
+
+entity "EstadosAprobacion" as EA {
+  * id_estado : integer <<PK>>
+  --
+  nombre : varchar  ' PENDIENTE/APROBADA/RECHAZADA
+}
+
+' =================== Relaciones ===================
+
+' Negocio -> Centro de costo
+N ||--o{ CC : "agrupa"
+
+' Empleado <-> Centro de costo (histórico)
+E ||--o{ AECC : "asignaciones"
+CC ||--o{ AECC : "recibe"
+
+' Marcaciones
+E ||--o{ M : "realiza"
+TM ||--o{ M : "clasifica"
+D  ||--o{ M : "registra"
+
+' Programación diaria
+E  ||--o{ PJ : "tiene programación"
+TJ ||--o{ PJ : "tipo"
+
+' Justificaciones
+E  ||--o{ J : "presenta"
+MJ ||--o{ J : "motivo"
+EA ||--o{ J : "estado"
+
+' Horas extra (solicitud/aprobación)
+E   ||--o{ HE : "solicita"
+MHE ||--o{ HE : "motivo"
+EA  ||--o{ HE : "estado"
+E   ||--o{ HE : "aprueba"  ' HE.aprobador_id → E.id_empleado
+
+' =================== Notas ===================
+note right of AECC
+  Historial SCD-2: una fila por rango de vigencia
+  (fecha_desde, fecha_hasta). Evita perder cambios de CECO.
+end note
+
+note right of M
+  Evitar duplicados con:
+  UNIQUE(id_empleado, fecha_hora, id_tipo_marcacion)
+end note
+
+note right of PJ
+  Programación por fecha (no solo día de semana).
+  Permite LIBRE/FERIADO y variaciones reales por día.
+end note
+
+note bottom of HE
+  Flujo de aprobación:
+  - horas_solicitadas vs horas_autorizadas
+  - aprobador_id (Empleado con rol de aprobación)
+  - id_estado (Pendiente/Aprobada/Rechazada)
+end note
+
+@enduml

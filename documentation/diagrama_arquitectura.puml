@@ -1,0 +1,92 @@
+@startuml
+!theme materia
+title Diagrama de Arquitectura — Sistema GENHORA
+
+skinparam rectangle {
+  RoundCorner 12
+}
+skinparam componentStyle rectangle
+skinparam wrapWidth 200
+skinparam maxMessageSize 200
+
+actor "Usuario\n(Supervisor/Gerente)" as User
+node "Navegador Web" as Browser
+
+cloud "CDN / Static Assets\n(HTML, JS, CSS, imágenes)" as CDN
+artifact "Build SPA\nReact (Vite)" as SPA
+
+node "DMZ Pública" as DMZ {
+  node "Reverse Proxy / WAF\n(Nginx)" as Proxy
+}
+
+node "VPC / Red Privada" as VPC {
+  frame "Capa de Aplicación" as App {
+    node "Backend\nNode.js / Express" as BE
+    component "Cache\n(Redis)" as Cache
+    component "Job Queue\n(BullMQ/Redis)" as Queue
+    component "Workers\n(ETL / Agregados / Reportes)" as Workers
+  }
+  frame "Capa de Datos" as Data {
+    database "Base de Datos\n(Oracle / SQL Server)" as DB
+    folder "Almacenamiento de Objetos\n(PDF/Excel)" as Obj
+  }
+  frame "Observabilidad" as Obs {
+    node "Logs centralizados\n(Winston -> Collector)" as Logs
+    node "Métricas & Tracing\n(Prometheus / OTel)" as Metrics
+  }
+}
+
+rectangle "Proveedor de Identidad\n(OAuth2 / OpenID Connect / JWT)" as IdP
+
+' Relaciones estáticas (deploy)
+SPA -[hidden]-> CDN
+SPA ..> CDN : "Publicación CI/CD"
+
+' Flujo principal
+User --> Browser
+Browser --> CDN : "1) Solicita SPA"
+CDN --> Browser : "2) Devuelve index.html + assets"
+
+Browser --> Proxy : "3) HTTPS /api/*"
+Proxy --> BE : "4) Balanceo / upstream"
+
+BE --> Cache : "5) Cache-aside (GET/SET, TTL)"
+BE --> DB : "6) Consultas parametrizadas"
+DB --> BE : "7) Resultados"
+BE --> Queue : "8) Encola trabajo pesado"
+Queue --> Workers : "9) Consume job"
+Workers --> DB : "10) Lecturas/escrituras masivas"
+Workers --> Obj : "11) Genera y guarda reportes"
+
+BE --> Logs : "Logs app"
+Proxy --> Logs : "Access logs"
+BE --> Metrics : "Métricas / tracing"
+
+BE --> Browser : "12) Respuesta JSON"
+
+' Autenticación
+Browser --> IdP : "Login / Consentimiento"
+BE --> IdP : "Validación de token (JWKs)"
+
+' Notas
+note right of Proxy
+  Terminación TLS, CORS,
+  rate limiting, headers de seguridad,
+  compresión, HTTP/2
+end note
+
+note right of Cache
+  Endpoints cacheables:
+  - Top HE por negocio
+  - KPIs diarios
+  - Filtros y catálogos
+end note
+
+note bottom of Workers
+  Jobs: pre-cálculo de KPIs,
+  consolidaciones mensuales,
+  exportación PDF/Excel,
+  notificaciones por correo
+end note
+
+@enduml

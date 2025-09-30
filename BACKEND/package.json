@@ -1,0 +1,20 @@
+{
+  "name": "reloj-control-backend",
+  "version": "1.0.0",
+  "description": "API para el dashboard de Reloj Control",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Jean Nail, Fabián Gonzalez, Matías Tori",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "csv-stringify": "^6.6.0",
+    "express": "^4.19.2",
+    "node-cache": "^5.1.2",
+    "oracledb": "^6.9.0",
+    "timeseries-analysis": "^1.0.12"
+  }
+}

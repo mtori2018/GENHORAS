@@ -1,0 +1,63 @@
+\chapter{Diagramas del Sistema}
+
+Para facilitar la comprensión de la arquitectura y el funcionamiento del proyecto GENHORA, se incluyen los siguientes diagramas visuales. Estos diagramas complementan las descripciones textuales y ofrecen una perspectiva gráfica de los componentes y sus interacciones.
+
+\section{Diagrama de Arquitectura General}
+Este diagrama proporciona una visión de alto nivel de los componentes principales del sistema GENHORA, mostrando cómo el Frontend, el Backend y la Base de Datos interactúan para formar la aplicación completa. Ilustra el flujo de datos general y la separación de responsabilidades.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Diagrama de Arquitectura General.png}
+    \caption{Diagrama de Arquitectura General del Sistema GENHORA}
+    \label{fig:arquitectura_general}
+\end{figure}
+
+\section{Diagrama de Componentes del Frontend}
+Este diagrama detalla la estructura interna de la aplicación Frontend, desarrollada con React. Muestra la jerarquía de los componentes principales, cómo se organizan las funcionalidades (features), la gestión del estado a través de hooks y la comunicación con el backend mediante el cliente API.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Diagrama de Componentes del Frontend.png}
+    \caption{Diagrama de Componentes del Frontend}
+    \label{fig:componentes_frontend}
+\end{figure}
+
+\section{Diagrama de Flujo de Datos (Backend)}
+Este diagrama ilustra el recorrido de una solicitud de datos a través de las capas del Backend (Node.js/Express). Desde la recepción en las rutas, pasando por la lógica de negocio en los servicios, hasta la interacción con la base de datos a través de los repositorios.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Diagrama de Flujo de Datos (Backend).png}
+    \caption{Diagrama de Flujo de Datos del Backend}
+    \label{fig:flujo_backend}
+\end{figure}
+
+\section{Modelo Entidad-Relación (MER) de la Base de Datos}
+El Modelo Entidad-Relación representa la estructura lógica de la base de datos de GENHORA. Muestra las entidades principales (tablas), sus atributos y las relaciones que existen entre ellas, lo cual es fundamental para entender cómo se almacenan y se interconectan los datos.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Modelo Entidad-Relación (MER) de la Base de Datos.png}
+    \caption{Modelo Entidad-Relación (MER) de la Base de Datos}
+    \label{fig:mer_db}
+\end{figure}
+
+\section{Diagrama de Secuencia de Casos de Uso}
+Este diagrama de secuencia ilustra el flujo de interacción para un caso de uso específico, como la "Consulta de Datos de Puntualidad". Detalla los mensajes y las interacciones cronológicas entre el Usuario, el Frontend, el Backend y la Base de Datos.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Diagrama de Secuencia de Casos de Uso.png}
+    \caption{Diagrama de Secuencia de un Caso de Uso (Consulta de Puntualidad)}
+    \label{fig:secuencia_casouso}
+\end{figure}
+
+\section{Diagrama de Despliegue}
+El diagrama de despliegue presenta la configuración física y lógica de la infraestructura donde se ejecutará la aplicación GENHORA en un entorno de producción. Muestra los nodos de hardware o software y cómo los componentes de la aplicación se distribuyen y se comunican entre ellos.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{diagramas/Diagrama de Despliegue1.png}
+    \caption{Diagrama de Despliegue del Sistema GENHORA}
+    \label{fig:despliegue}
+\end{figure}

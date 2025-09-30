@@ -1,0 +1,120 @@
+\chapter{Esquema de la Documentación}
+
+Este documento sigue una estructura basada en la norma \textbf{ISO/IEC/IEEE 29119}, adaptada para cubrir integralmente el proyecto GENHORA. Esta norma internacional para la documentación de pruebas de software, junto con principios de la ISO/IEC 25010 para la calidad del software, garantiza una documentación clara, completa, estandarizada y orientada a la calidad. A continuación, se detalla el esquema propuesto:
+
+\section{Introducción}
+\begin{itemize}
+    \item \textbf{Propósito del Documento:} Define los objetivos de la documentación y su valor para el ciclo de vida del proyecto.
+    \item \textbf{Alcance del Proyecto:} Delimita las funcionalidades y módulos cubiertos por GENHORA (gestión de asistencia, puntualidad, horas extra, BI).
+    \item \textbf{Público Objetivo:} Identifica a los lectores principales (desarrolladores, usuarios finales, administradores de sistemas).
+    \item \textbf{Definiciones y Acrónimos:} Glosario de términos técnicos y abreviaturas específicas del dominio.
+    \item \textbf{Referencias:} Lista de documentos, estándares o recursos externos relevantes.
+\end{itemize}
+
+\section{Arquitectura del Sistema}
+\begin{itemize}
+    \item \textbf{Visión General de la Arquitectura:}
+    \begin{itemize}
+        \item Diagrama de Arquitectura General (C4 - Nivel de Sistema/Contenedores).
+        \item Descripción de los principales componentes y sus interacciones.
+    \end{itemize}
+    \item \textbf{Arquitectura del Backend:}
+    \begin{itemize}
+        \item \textbf{Tecnologías:} Node.js, Express.js, (posiblemente ORM como Sequelize/Mongoose).
+        \item \textbf{Estructura de Carpetas:} Explicación de `routes/`, `src/services/`, `src/repositories/`, `utils/`, `config/`.
+        \item \textbf{Flujo de Datos:} Diagrama de Flujo de Datos (Backend) detallando el ciclo de vida de una petición.
+        \item \textbf{Módulos Clave:} Descripción de `puntualidadAnalysis.js`, `horasExtraPorNegocio.js`, `genhoras.repo.js`.
+        \item \textbf{Autenticación y Autorización:} (Si aplica) Estrategias y mecanismos implementados.
+    \end{itemize}
+    \item \textbf{Arquitectura del Frontend:}
+    \begin{itemize}
+        \item \textbf{Tecnologías:} React, Vite, Tailwind CSS, (librerías de gráficos como Chart.js/Recharts).
+        \item \textbf{Estructura de Carpetas:} Explicación de `src/views/`, `src/features/`, `src/components/`, `src/hooks/`, `src/api/`, `src/workers/`, `src/contexts/`.
+        \item \textbf{Gestión de Estado:} Patrones y herramientas utilizadas (ej. React Context, Redux, Zustand).
+        \item \textbf{Componentes Principales:} Diagrama de Componentes del Frontend, destacando la jerarquía y reutilización.
+        \item \textbf{Interacción con la API:} Cómo el cliente API consume los endpoints del backend.
+    \end{itemize}
+    \item \textbf{Diseño de la Base de Datos:}
+    \begin{itemize}
+        \item \textbf{Tecnología:} (Especificar: PostgreSQL, MySQL, SQL Server, etc.).
+        \item \textbf{Modelo Entidad-Relación (MER):} Diagrama detallado de las tablas, relaciones y atributos clave.
+        \item \textbf{Esquema de Tablas Principales:} Descripción de `Empleados`, `Marcaciones`, `Horarios`, `Justificaciones`, `HorasExtra`, `CentrosCosto`.
+        \item \textbf{Consideraciones de Rendimiento:} Índices, optimizaciones de consultas (si aplica).
+    \end{itemize}
+\end{itemize}
+
+\section{Guía de Instalación y Despliegue}
+\begin{itemize}
+    \item \textbf{Entorno de Desarrollo Local:}
+    \begin{itemize}
+        \item \textbf{Prerrequisitos:} Node.js (versión específica), npm/yarn, Git, (opcionalmente Docker, gestor de base de datos local).
+        \item \textbf{Clonación del Repositorio:} Instrucciones para obtener el código fuente.
+        \item \textbf{Instalación de Dependencias:} Comandos para backend (`npm install`) y frontend (`npm install`).
+        \item \textbf{Configuración de Variables de Entorno:} Archivos `.env.example` y su configuración.
+        \item \textbf{Inicialización de la Base de Datos:} Scripts de migración o seeders (si existen).
+        \item \textbf{Ejecución de la Aplicación:} Comandos para iniciar el backend (`npm start`) y el frontend (`npm run dev`).
+    \end{itemize}
+    \item \textbf{Despliegue en Entorno de Producción:}
+    \begin{itemize}
+        \item \textbf{Estrategia de Despliegue:} (Ej. Contenedores Docker, Servidores VPS, Plataformas PaaS como Heroku/Vercel).
+        \item \textbf{Build del Frontend:} Proceso de compilación para generar archivos estáticos.
+        \item \textbf{Configuración del Servidor Web:} (Ej. Nginx, Apache) para servir el frontend y proxy al backend.
+        \item \textbf{Configuración del Servidor de Aplicaciones:} (Ej. PM2 para Node.js) para mantener el backend en ejecución.
+        \item \textbf{Configuración de la Base de Datos:} Conexión segura y optimización.
+        \item \textbf{Diagrama de Despliegue:} Ilustración de la infraestructura de producción.
+    \end{itemize}
+\end{itemize}
+
+\section{Manual de Usuario}
+\begin{itemize}
+    \item \textbf{Visión General de la Interfaz:} Descripción de la navegación, dashboard principal y elementos comunes de la UI.
+    \item \textbf{Funcionalidades Principales por Módulo:}
+    \begin{itemize}
+        \item \textbf{Dashboard de Puntualidad:}
+        \begin{itemize}
+            \item Heatmaps de llegadas.
+            \item Gráficos de distribución de atrasos.
+            \item KPIs de puntualidad (ej. Porcentaje de Puntualidad, Promedio de Atraso).
+            \item Filtros (fecha, centro de costo, empleado).
+        \end{itemize}
+        \item \textbf{Análisis de Horas Extra:}
+        \begin{itemize}
+            \item Gráficos de tendencia mensual.
+            \item Distribución por negocio/departamento.
+            \item Top trabajadores con más horas extra.
+            \item Filtros específicos.
+        \end{itemize}
+        \item \textbf{Reportes y Exportación de Datos:} Cómo generar y descargar informes en diferentes formatos (PDF, CSV).
+        \item \textbf{Gestión de Justificaciones:} (Si aplica) Proceso para registrar y aprobar justificaciones.
+    \end{itemize}
+    \item \textbf{Casos de Uso Detallados:} Ejemplos paso a paso de tareas comunes (ej. "Cómo consultar el historial de puntualidad de un empleado").
+\end{itemize}
+
+\section{Referencia de la API}
+\begin{itemize}
+    \item \textbf{Autenticación y Autorización:} (Si aplica) Métodos de autenticación (ej. JWT), roles y permisos.
+    \item \textbf{Estructura de Endpoints:} Convenciones de nomenclatura y versiones de la API.
+    \item \textbf{Endpoints de Datos (Ejemplos):}
+    \begin{itemize}
+        \item \texttt{GET /api/puntualidad/heatmap}: Obtiene datos para el heatmap de puntualidad.
+        \begin{itemize}
+            \item \textbf{Parámetros de Consulta:} `fechaInicio`, `fechaFin`, `idCentroCosto`.
+            \item \textbf{Respuesta Exitosa (200 OK):} Estructura del JSON retornado.
+            \item \textbf{Posibles Errores:} Códigos de estado HTTP y mensajes de error.
+        \end{itemize}
+        \item \texttt{GET /api/horas-extra/mensual-trend}: Obtiene la tendencia mensual de horas extra.
+        \begin{itemize}
+            \item \textbf{Parámetros de Consulta:} `año`, `idNegocio`.
+            \item \textbf{Respuesta Exitosa (200 OK):} Estructura del JSON retornado.
+        \end{itemize}
+        \item (Listar y describir todos los endpoints relevantes con el mismo nivel de detalle).
+    \end{itemize}
+\end{itemize}
+
+\section{Anexos}
+\begin{itemize}
+    \item \textbf{Configuraciones Adicionales:} Detalles de configuración avanzada del sistema.
+    \item \textbf{Diagramas de Flujo de Procesos:} Diagramas BPMN para procesos de negocio específicos.
+    \item \textbf{Glosario Extendido:} Términos adicionales no cubiertos en la introducción.
+    \item \textbf{Historial de Revisiones:} Registro de cambios y versiones del documento.
+\end{itemize}

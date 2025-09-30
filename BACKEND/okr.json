@@ -1,0 +1,19 @@
+{
+  "current": {
+    "objetivo": "Transformar nuestra gestión del tiempo en una ventaja competitiva sostenible.",
+    "kr1": "Reducir Coste de Sobretiempo en un 30%.",
+    "kr2": "Aumentar Adherencia al Horario (RAH) al 98%.",
+    "kr3": "Alcanzar Integridad de Datos (IID) superior al 99.5%."
+  },
+  "history": [
+    {
+      "timestamp": "2025-09-29T17:14:53.925Z",
+      "data": {
+        "objetivo": "Transformar nuestra gestión del tiempo en una ventaja competitiva sostenible.",
+        "kr1": "intento",
+        "kr2": "Aumentar Adherencia al Horario (RAH) al 98%.",
+        "kr3": "Alcanzar Integridad de Datos (IID) superior al 99.5%."
+      }
+    }
+  ]
+}

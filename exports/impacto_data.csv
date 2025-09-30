@@ -1,0 +1,21 @@
+RUT_TRABAJADOR,NOMBRE,FECHA,DIA,HORARIO_PROGR_ENTRADA,HORARIO_REAL_ENTRADA,HORARIO_REAL_SALIDA,TURNO,IMPACTO_ATRASO_MIN,SOBRE_TIEMPO_NO_PRODUCIDO_MIN
+11111111-1,Ana Lopez,2025-08-26,Lunes,N/A,07:30,15:30,diurno,0,0
+11111111-1,Ana Lopez,2025-08-27,Martes,N/A,07:30,15:30,diurno,0,0
+11111111-1,Ana Lopez,2025-08-28,Miércoles,N/A,07:30,15:30,diurno,0,0
+11111111-1,Ana Lopez,2025-08-29,Jueves,N/A,07:30,15:30,diurno,0,0
+22222222-2,Juan Perez,2025-08-26,Lunes,N/A,08:00,15:30,diurno,30,0
+22222222-2,Juan Perez,2025-08-27,Martes,N/A,07:30,15:30,diurno,0,0
+22222222-2,Juan Perez,2025-08-28,Miércoles,N/A,07:30,15:30,diurno,0,0
+22222222-2,Juan Perez,2025-08-29,Jueves,N/A,07:30,15:30,diurno,0,0
+33333333-3,Maria Garcia,2025-08-26,Lunes,N/A,07:30,15:30,diurno,0,0
+33333333-3,Maria Garcia,2025-08-27,Martes,N/A,07:30,16:00,diurno,0,30
+33333333-3,Maria Garcia,2025-08-28,Miércoles,N/A,07:30,16:15,diurno,0,45
+33333333-3,Maria Garcia,2025-08-29,Jueves,N/A,07:30,15:30,diurno,0,0
+44444444-4,Pedro Rodriguez,2025-08-26,Lunes,N/A,07:25,15:30,diurno,0,5
+44444444-4,Pedro Rodriguez,2025-08-27,Martes,N/A,07:30,15:00,diurno,0,0
+44444444-4,Pedro Rodriguez,2025-08-28,Miércoles,N/A,07:30,15:30,diurno,0,0
+44444444-4,Pedro Rodriguez,2025-08-29,Jueves,N/A,07:30,15:30,diurno,0,0
+55555555-5,Laura Fernandez,2025-08-26,Lunes,N/A,15:20,23:30,vespertino,0,10
+55555555-5,Laura Fernandez,2025-08-27,Martes,N/A,15:30,00:00,vespertino,0,0
+55555555-5,Laura Fernandez,2025-08-28,Miércoles,N/A,15:30,23:30,vespertino,0,0
+55555555-5,Laura Fernandez,2025-08-29,Jueves,N/A,15:30,23:30,vespertino,0,0

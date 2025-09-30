@@ -1,0 +1,474 @@
+{
+  "20120": {
+    "Nivel 1": "ADMINISTRACIÓN",
+    "Unidad": "201 ADMINISTRACION PRODUCCION",
+    "UnidadProd": "Planificacion",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20120,
+    "Descripcion Ceco": "PLANIF. PRODUCCIÓN"
+  },
+  "20220": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "202 ENSAMBLADO",
+    "UnidadProd": "Ensamblado Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20220,
+    "Descripcion Ceco": "VULCANIZ. FLOAT-SYST"
+  },
+  "20230": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "202 ENSAMBLADO",
+    "UnidadProd": "Ensamblado Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20230,
+    "Descripcion Ceco": "VULCANIZADO FLEJE"
+  },
+  "20240": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "202 ENSAMBLADO",
+    "UnidadProd": "Ensamblado Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20240,
+    "Descripcion Ceco": "ENSAMBLADO COLCHONES"
+  },
+  "20320": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "203 TEXTIL COLCHONES",
+    "UnidadProd": "Textil Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20320,
+    "Descripcion Ceco": "ACOLCHADO"
+  },
+  "20340": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "203 TEXTIL COLCHONES",
+    "UnidadProd": "Textil Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20340,
+    "Descripcion Ceco": "CORTE-CONF. FUELLES"
+  },
+  "20350": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "203 TEXTIL COLCHONES",
+    "UnidadProd": "Textil Colchones",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20350,
+    "Descripcion Ceco": "CONFECCION DE TAPAS"
+  },
+  "20420": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20420,
+    "Descripcion Ceco": "MTLURG.POCKET BARRIL"
+  },
+  "20440": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20440,
+    "Descripcion Ceco": "METALURGICA OFFSET"
+  },
+  "20450": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20450,
+    "Descripcion Ceco": "MTLURG.BON OFF ZOPA"
+  },
+  "20460": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20460,
+    "Descripcion Ceco": "METALURGICA COSIFLEX"
+  },
+  "20470": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20470,
+    "Descripcion Ceco": "MTLURG C/SOFT C/FLEX"
+  },
+  "20480": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20480,
+    "Descripcion Ceco": "MTLURG.2 FLEJE-BOTES"
+  },
+  "20490": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Sopanda",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20490,
+    "Descripcion Ceco": "ZOPANDA"
+  },
+  "20500": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20500,
+    "Descripcion Ceco": "PROD.POLIUR.CONTINUO"
+  },
+  "20520": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20520,
+    "Descripcion Ceco": "LAMINADO ROLLO"
+  },
+  "20530": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20530,
+    "Descripcion Ceco": "DIMENS. POLIURETANO"
+  },
+  "20545": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Fibras",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20545,
+    "Descripcion Ceco": "FIBRA A&R MASIAS I"
+  },
+  "20550": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Fibras",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20550,
+    "Descripcion Ceco": "FIBRA A&R MASIAS III"
+  },
+  "20555": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Fibras",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20555,
+    "Descripcion Ceco": "PICADO Y DESHILA."
+  },
+  "20560": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Fibras",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20560,
+    "Descripcion Ceco": "FIBRA A&R MASIAS II"
+  },
+  "20570": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Fibras",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20570,
+    "Descripcion Ceco": "FIBRA TERMOBONDING"
+  },
+  "20580": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20580,
+    "Descripcion Ceco": "RECICLADO ESPUMA"
+  },
+  "20630": {
+    "Nivel 1": "ACCESORIOS",
+    "Unidad": "206 TEXTIL ACCESORIOS",
+    "UnidadProd": "Textil Accesorios",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20630,
+    "Descripcion Ceco": "CORTE DE ACCESORIOS"
+  },
+  "20640": {
+    "Nivel 1": "ACCESORIOS",
+    "Unidad": "206 TEXTIL ACCESORIOS",
+    "UnidadProd": "Textil Accesorios",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20640,
+    "Descripcion Ceco": "CONFECCION PLUMONES"
+  },
+  "20650": {
+    "Nivel 1": "ACCESORIOS",
+    "Unidad": "206 TEXTIL ACCESORIOS",
+    "UnidadProd": "Textil Accesorios",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20650,
+    "Descripcion Ceco": "CONF. ACCESORIOS"
+  },
+  "20660": {
+    "Nivel 1": "ACCESORIOS",
+    "Unidad": "206 TEXTIL ACCESORIOS",
+    "UnidadProd": "Textil Accesorios",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20660,
+    "Descripcion Ceco": "CONFECCION ALMOHADAS"
+  },
+  "20540": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20540,
+    "Descripcion Ceco": "ARM. COJINES MUEBLES"
+  },
+  "20830": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20830,
+    "Descripcion Ceco": "CORTE TAP. MUEBLES"
+  },
+  "20840": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20840,
+    "Descripcion Ceco": "CONF. FUNDAS MUEBLES"
+  },
+  "20850": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20850,
+    "Descripcion Ceco": "LLEN.FDA.COJ.MUEBLES"
+  },
+  "20860": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20860,
+    "Descripcion Ceco": "ARM. ESTRUCT. MADERA"
+  },
+  "20870": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20870,
+    "Descripcion Ceco": "ENSAM.-TAPIZ.MUEBLES"
+  },
+  "20900": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20900,
+    "Descripcion Ceco": "CTROL CALIDAD Y EMB"
+  },
+  "20250": {
+    "Nivel 1": "BASES",
+    "Unidad": "209 BASES",
+    "UnidadProd": "Ensamblado Bases",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20250,
+    "Descripcion Ceco": "PRODUCCIÓN BASES"
+  },
+  "20260": {
+    "Nivel 1": "BASES",
+    "Unidad": "209 BASES",
+    "UnidadProd": "Ensamblado Bases",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20260,
+    "Descripcion Ceco": "MET. & CLAVADO BASES"
+  },
+  "20330": {
+    "Nivel 1": "BASES",
+    "Unidad": "209 BASES",
+    "UnidadProd": "Ensamblado Bases",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20330,
+    "Descripcion Ceco": "CONF. FDAS. BOX Y CA"
+  },
+  "21110": {
+    "Nivel 1": "MATERIAS PRIMAS",
+    "Unidad": "211 MATERIAS PRIMAS",
+    "UnidadProd": "Materias Primas",
+    "TipoCeco": "MOI",
+    "CentroCosto": 21110,
+    "Descripcion Ceco": "BOD. MATERIAS PRIMAS"
+  },
+  "60130": {
+    "Nivel 1": "DESPACHO",
+    "Unidad": "213 BODEGAS DESPACHO",
+    "UnidadProd": "Bod. Despacho",
+    "TipoCeco": "MOI",
+    "CentroCosto": 60130,
+    "Descripcion Ceco": "BOD. EXPORTACIONES"
+  },
+  "60210": {
+    "Nivel 1": "DESPACHO",
+    "Unidad": "213 BODEGAS DESPACHO",
+    "UnidadProd": "Bodega Despacho Colchones",
+    "TipoCeco": "MOI",
+    "CentroCosto": 60210,
+    "Descripcion Ceco": "BOD.COLCHONES TEMUCO"
+  },
+  "60220": {
+    "Nivel 1": "DESPACHO",
+    "Unidad": "213 BODEGAS DESPACHO",
+    "UnidadProd": "Bod. Despacho",
+    "TipoCeco": "MOI",
+    "CentroCosto": 60220,
+    "Descripcion Ceco": "BOD. MUEBLES TEMUCO"
+  },
+  "60230": {
+    "Nivel 1": "DESPACHO",
+    "Unidad": "213 BODEGAS DESPACHO",
+    "UnidadProd": "Bodega Textil Accesorios",
+    "TipoCeco": "MOI",
+    "CentroCosto": 60230,
+    "Descripcion Ceco": "BOD. TEXTIL TEMUCO"
+  },
+  "60250": {
+    "Nivel 1": "DESPACHO",
+    "Unidad": "213 BODEGAS DESPACHO",
+    "UnidadProd": "Bod. Despacho",
+    "TipoCeco": "MOI",
+    "CentroCosto": 60250,
+    "Descripcion Ceco": "BOD. DEMOSTRAC. TCO."
+  },
+  "20700": {
+    "Nivel 1": "LINEA NATURAL",
+    "Unidad": "207 LINEA NATURAL",
+    "UnidadProd": "Linea Natural",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20700,
+    "Descripcion Ceco": "LINEA NATURAL"
+  },
+  "20510": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano",
+    "TipoCeco": "MOD",
+    "CentroCosto": 20510,
+    "Descripcion Ceco": "PROD.NÚCLEO.VISCO.CÉ"
+  },
+  "20160": {
+    "Nivel 1": "ADMINISTRACIÓN",
+    "Unidad": "201 ADMINISTRACION PRODUCCION",
+    "UnidadProd": "Gestión Producción",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20160,
+    "Descripcion Ceco": "GESTIÓN PRODUCCIÓN"
+  },
+  "22010": {
+    "Nivel 1": "BASES",
+    "Unidad": "209 BASES",
+    "UnidadProd": "La Serena",
+    "TipoCeco": "MOI",
+    "CentroCosto": 22010,
+    "Descripcion Ceco": "P. BASES LA SERENA"
+  },
+  "65060": {
+    "Nivel 1": "LOGISTICA INVERSA",
+    "Unidad": "214 LOGISTICA INVERSA",
+    "UnidadProd": "Logistica Inversa",
+    "TipoCeco": "MOI",
+    "CentroCosto": 65060,
+    "Descripcion Ceco": "BODEGA INVERSA"
+  },
+  "22020": {
+    "Nivel 1": "LOGISTICA INVERSA",
+    "Unidad": "214 LOGISTICA INVERSA",
+    "UnidadProd": "Logistica Inversa",
+    "TipoCeco": "MOI",
+    "CentroCosto": 22020,
+    "Descripcion Ceco": "LOGISTICA INVERSA TEMUCO"
+  },
+  "20180": {
+    "Nivel 1": "ADMINISTRACIÓN",
+    "Unidad": "201 ADMINISTRACION PRODUCCION",
+    "UnidadProd": "Gestión Producción",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20180,
+    "Descripcion Ceco": "SENIOR PRODUCCION"
+  },
+  "20170": {
+    "Nivel 1": "ADMINISTRACIÓN",
+    "Unidad": "201 ADMINISTRACION PRODUCCION",
+    "UnidadProd": "Aprendices",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20170,
+    "Descripcion Ceco": "APRENDICES PRODUCCION"
+  },
+  "22030": {
+    "Nivel 1": "LOGISTICA INVERSA",
+    "Unidad": "214 LOGISTICA INVERSA",
+    "UnidadProd": "Logistica Inversa",
+    "TipoCeco": "MOI",
+    "CentroCosto": 22030,
+    "Descripcion Ceco": "LOGISTICA INVERSA TALCAHUANO"
+  },
+  "20210": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "202 ENSAMBLADO",
+    "UnidadProd": "Ensamblado Colchones",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20210,
+    "Descripcion Ceco": "IND. DIV. COLCHONES"
+  },
+  "20310": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "203 TEXTIL COLCHONES",
+    "UnidadProd": "Textil Colchones",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20310,
+    "Descripcion Ceco": "IND.TEXT. COLCHON"
+  },
+  "20410": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "204 METALURGICA Y ZOPANDA",
+    "UnidadProd": "Metalurgica",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20410,
+    "Descripcion Ceco": "IND. METALG - ZOPNDA"
+  },
+  "20590": {
+    "Nivel 1": "COLCHONES",
+    "Unidad": "205 POLIURETANO Y FIBRAS",
+    "UnidadProd": "Poliuretano-Fibras",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20590,
+    "Descripcion Ceco": "IND. POLIU - FIBRA"
+  },
+  "20610": {
+    "Nivel 1": "ACCESORIOS",
+    "Unidad": "206 TEXTIL ACCESORIOS",
+    "UnidadProd": "Textil Accesorios",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20610,
+    "Descripcion Ceco": "IND.TEXT. ACCESORIOS"
+  },
+  "20820": {
+    "Nivel 1": "MUEBLES",
+    "Unidad": "208 MUEBLES",
+    "UnidadProd": "Muebles",
+    "TipoCeco": "MOI",
+    "CentroCosto": 20820,
+    "Descripcion Ceco": "IND. MUEBLES"
+  },
+  "21260": {
+    "Nivel 1": "BASES",
+    "Unidad": "209 BASES",
+    "UnidadProd": "Ensamblado Bases",
+    "TipoCeco": "MOI",
+    "CentroCosto": 21260,
+    "Descripcion Ceco": "IND. DIV. BASES"
+  }
+}

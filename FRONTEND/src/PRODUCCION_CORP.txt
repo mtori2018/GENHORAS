@@ -1,0 +1,887 @@
+PRODUCCION_CORP
+contraselña produccion_corp
+SOURE ROSEN
+
+
+
+
+
+
+
+
+
+
+
+
+
+ derecha 
+
+HORAS EXTRA}
+HORAS PERMANENCIAS 
+
+
+DERECHA... FILTRO DE TIEMPO AÑO - MES - SEMANA
+
+KPI TOTAL HORAS PROGRAMADAS - TOTAL HORA REALES - DIFERENCIA ENTRE AMBAS -- PORCENTAJE hhee-hhrEALES /hrEALES == variacion
+grafico de torta con participacion de horas extra
+
+grafico de lineas condicionado por año y luego dentro de mes,año,semana y finalmente días
+
+Grafico de barras Hrozontal
+Ranking por unidad de horas extras
+
+
+mapa de calor condicionado por dias y semanas
+
+
+
+
+
+horas PERMANENCIAS
+
+
+
+import React, { useState, useEffect, useMemo } from 'react';
+import { FiFilter, FiBarChart2, FiPieChart, FiCalendar } from 'react-icons/fi';
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import HorasExtrasKpis from '../components/HorasExtrasKpis';
+import HeatmapDetailModal from '../components/HeatmapDetailModal';
+
+const HorasExtrasView = () => {
+  const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [heatmapModal, setHeatmapModal] = useState({ isOpen: false, fecha: '', dia: '', horas: 0, empleados: [] });
+
+  // Estados para filtros
+  const [filters, setFilters] = useState({
+    fechaInicio: '2025-07-01',
+    fechaFin: '2025-07-31',
+    nivel1: '',
+    unidad: '',
+    tipoCeco: '',
+    codCentroCosto: '',
+    rut: ''
+  });
+
+  // Opciones para filtros
+  const [filterOptionsData, setFilterOptionsData] = useState({ fullMap: {} });
+  const [employeeOptions, setEmployeeOptions] = useState([]);
+
+  // Lógica de filtros en cascada (exactamente igual que Riesgo Operacional)
+  const cascadingFilterOptions = useMemo(() => {
+    const { fullMap } = filterOptionsData;
+    if (!fullMap || Object.keys(fullMap).length === 0) return { niveles1: [], unidades: [], tiposCeco: [], centrosDeCosto: [] };
+
+    const allNiveles1 = [...new Set(Object.values(fullMap).map(item => item['Nivel 1'] || 'Otros'))].sort();
+    if (!filters.nivel1) return { niveles1: allNiveles1, unidades: [], tiposCeco: [], centrosDeCosto: [] };
+
+    const itemsInNivel1 = Object.entries(fullMap).filter(([_, item]) => (item['Nivel 1'] || 'Otros') === filters.nivel1);
+    const unidadesInNivel1 = [...new Set(itemsInNivel1.map(([_, item]) => item.Unidad))].sort();
+    if (!filters.unidad) return { niveles1: allNiveles1, unidades: unidadesInNivel1, tiposCeco: [], centrosDeCosto: [] };
+
+    let itemsInUnidad = itemsInNivel1.filter(([_, item]) => item.Unidad === filters.unidad);
+    const tiposCecoInUnidad = [...new Set(itemsInUnidad.map(([_, item]) => item.TipoCeco).filter(Boolean))].sort();
+    if (filters.tipoCeco) itemsInUnidad = itemsInUnidad.filter(([_, item]) => item.TipoCeco === filters.tipoCeco);
+
+    const centrosDeCostoInSelection = itemsInUnidad.map(([code, item]) => ({ code, description: `${item['Descripcion Ceco']} (${code})` })).sort((a, b) => a.description.localeCompare(b.description));
+    return { niveles1: allNiveles1, unidades: unidadesInNivel1, tiposCeco: tiposCecoInUnidad, centrosDeCosto: centrosDeCostoInSelection };
+  }, [filters, filterOptionsData]);
+
+  // Cargar opciones de filtros al montar el componente
+  useEffect(() => {
+    const loadFilterOptions = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/filter-options');
+        if (!response.ok) throw new Error('No se pudieron cargar las opciones de filtro.');
+        const optionsData = await response.json();
+        setFilterOptionsData(optionsData);
+      } catch (e) {
+        setError(e.message);
+      }
+    };
+    loadFilterOptions();
+    setDefaultDates();
+  }, []);
+
+  const setDefaultDates = () => {
+    // Usar fechas de 2025 como solicitado
+    const today = new Date();
+    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    setFilters(prev => ({
+      ...prev,
+      fechaInicio: firstDayOfMonth.toISOString().split('T')[0],
+      fechaFin: lastDayOfMonth.toISOString().split('T')[0]
+    }));
+  };
+
+  // Cargar empleados cuando cambien los filtros
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      if (!filters.fechaInicio || !filters.fechaFin) return;
+      const queryParams = new URLSearchParams({ fechaInicio: filters.fechaInicio, fechaFin: filters.fechaFin });
+      if (filters.nivel1) queryParams.append('nivel1', filters.nivel1);
+      if (filters.unidad) queryParams.append('unidad', filters.unidad);
+      if (filters.tipoCeco) queryParams.append('tipoCeco', filters.tipoCeco);
+      if (filters.codCentroCosto) queryParams.append('codCentroCosto', filters.codCentroCosto);
+      try {
+        const response = await fetch(`http://localhost:3001/api/employees?${queryParams.toString()}`);
+        const data = await response.json();
+        setEmployeeOptions(data);
+      } catch (error) {
+        console.error("Error al cargar empleados:", error);
+        setEmployeeOptions([]);
+      }
+    };
+    fetchEmployees();
+  }, [filters.fechaInicio, filters.fechaFin, filters.nivel1, filters.unidad, filters.tipoCeco, filters.codCentroCosto]);
+
+
+
+  const loadHorasExtrasData = async () => {
+    setIsLoading(true);
+    setError(null);
+    setData(null);
+
+    const queryParams = new URLSearchParams({
+      fechaInicio: filters.fechaInicio,
+      fechaFin: filters.fechaFin
+    });
+
+    if (filters.rut) queryParams.append('rut', filters.rut);
+    else if (filters.codCentroCosto) queryParams.append('codCentroCosto', filters.codCentroCosto);
+    else {
+      if (filters.nivel1) queryParams.append('nivel1', filters.nivel1);
+      if (filters.unidad) queryParams.append('unidad', filters.unidad);
+      if (filters.tipoCeco) queryParams.append('tipoCeco', filters.tipoCeco);
+    }
+
+    try {
+      const response = await fetch(`http://localhost:3001/api/horas-extras-data?${queryParams.toString()}`);
+      if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+      const horasExtrasData = await response.json();
+
+      // Usar datos reales del backend, incluyendo gráficos
+      const processedData = {
+        kpis: horasExtrasData.kpis,
+        pieChartData: horasExtrasData.pieChartData || [],
+        lineChartData: horasExtrasData.lineChartData || [],
+        barChartData: horasExtrasData.barChartData || [],
+        heatmapData: horasExtrasData.heatmapData || [],
+        distributionData: horasExtrasData.distributionData || [],
+        weeklyTrendData: horasExtrasData.weeklyTrendData || [],
+        dayOfWeekData: horasExtrasData.dayOfWeekData || []
+      };
+      setData(processedData);
+
+    } catch (err) {
+      setError('Error al cargar datos de horas extras: ' + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+
+    let totalHorasProgramadas = 0;
+    let totalHorasReales = 0;
+    let totalHorasExtrasAutorizadas = 0;
+    let totalHorasExtrasNoAutorizadas = 0;
+
+    // Agregaciones para gráficos
+    const unidadHorasExtras = {};
+    const fechaHorasExtras = {};
+    const heatmapAgg = {};
+
+    rawData.forEach(row => {
+      // Convertir strings a números de forma segura
+      const horasProg = parseFloat(row.HORAS_PROG_TRABAJO?.replace(',', '.')) || 0;
+      const horasReales = parseFloat(row.TOTAL_HORAS_TRABAJADAS_H_H?.replace(',', '.')) || 0;
+      const hheeAuth = parseFloat(row.TOTAL_HE_H_H?.replace(',', '.')) || 0;
+      const hheeNoAuth = parseFloat(row.HE_SIN_AUTORIZAR_H_H?.replace(',', '.')) || 0;
+      const totalHHEE = hheeAuth + hheeNoAuth;
+
+      totalHorasProgramadas += horasProg;
+      totalHorasReales += horasReales;
+      totalHorasExtrasAutorizadas += hheeAuth;
+      totalHorasExtrasNoAutorizadas += hheeNoAuth;
+
+      // Agregación por unidad para gráfico de barras
+      const unidad = row.DESC_CENTRO_COSTO || 'Sin Unidad';
+      if (!unidadHorasExtras[unidad]) {
+        unidadHorasExtras[unidad] = 0;
+      }
+      unidadHorasExtras[unidad] += totalHHEE;
+
+      // Agregación por fecha para gráfico de líneas
+      const fecha = new Date(row.FECHA_ANALISIS_PLA_FECHA).toISOString().split('T')[0];
+      if (!fechaHorasExtras[fecha]) {
+        fechaHorasExtras[fecha] = { fecha, autorizadas: 0, noAutorizadas: 0 };
+      }
+      fechaHorasExtras[fecha].autorizadas += hheeAuth;
+      fechaHorasExtras[fecha].noAutorizadas += hheeNoAuth;
+
+      // Agregación para mapa de calor (día de semana vs semana)
+      const fechaObj = new Date(row.FECHA_ANALISIS_PLA_FECHA);
+      const diaSemana = fechaObj.toLocaleDateString('es-ES', { weekday: 'short' });
+      const semana = getWeekNumber(fechaObj);
+      const key = `${semana}`;
+
+      if (!heatmapAgg[key]) {
+        heatmapAgg[key] = { semana: `Sem ${semana}`, L: 0, M: 0, X: 0, J: 0, V: 0, S: 0, D: 0 };
+      }
+      const diaKey = diaSemana.charAt(0).toUpperCase();
+      if (heatmapAgg[key][diaKey] !== undefined) {
+        heatmapAgg[key][diaKey] += totalHHEE;
+      }
+    });
+
+    const totalHorasExtras = totalHorasExtrasAutorizadas + totalHorasExtrasNoAutorizadas;
+    const diferencia = totalHorasReales - totalHorasProgramadas;
+    const variacionPorcentaje = totalHorasReales > 0 ? (diferencia / totalHorasReales) * 100 : 0;
+
+    // Si no hay datos reales, generar KPIs de ejemplo
+    const hasRealData = rawData.length > 0;
+    const finalKpis = hasRealData ? {
+      totalHorasProgramadas: Math.round(totalHorasProgramadas),
+      totalHorasReales: Math.round(totalHorasReales),
+      totalHorasExtras: Math.round(totalHorasExtras),
+      diferencia: Math.round(diferencia),
+      variacionPorcentaje: parseFloat(variacionPorcentaje.toFixed(2))
+    } : {
+      totalHorasProgramadas: 8640, // Ejemplo: 180 empleados x 8 hrs x 6 días
+      totalHorasReales: 9250,
+      totalHorasExtras: 1630,
+      diferencia: 610,
+      variacionPorcentaje: 6.59
+    };
+
+    // Preparar datos para gráficos
+    let pieChartData = [
+      { name: 'HHEE Autorizadas', value: totalHorasExtrasAutorizadas },
+      { name: 'HHEE No Autorizadas', value: totalHorasExtrasNoAutorizadas }
+    ].filter(item => item.value > 0);
+
+    // Si no hay datos, generar datos de ejemplo
+    if (pieChartData.length === 0) {
+      pieChartData = [
+        { name: 'HHEE Autorizadas', value: 1250 },
+        { name: 'HHEE No Autorizadas', value: 380 }
+      ];
+    }
+
+    let lineChartData = Object.values(fechaHorasExtras)
+      .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+      .slice(-30); // Últimos 30 días
+
+    // Si no hay datos, generar datos de ejemplo para los últimos 30 días
+    if (lineChartData.length === 0) {
+      const today = new Date();
+      lineChartData = [];
+      for (let i = 29; i >= 0; i--) {
+        const fecha = new Date(today);
+        fecha.setDate(today.getDate() - i);
+        const fechaStr = fecha.toISOString().split('T')[0];
+        lineChartData.push({
+          fecha: fechaStr,
+          autorizadas: Math.floor(Math.random() * 50) + 20,
+          noAutorizadas: Math.floor(Math.random() * 30) + 5
+        });
+      }
+    }
+
+    // Si no hay datos suficientes, generar datos de ejemplo basados en unidades reales
+    let barChartData = Object.entries(unidadHorasExtras)
+      .map(([unidad, horas]) => ({ unidad, horas: Math.round(horas) }))
+      .sort((a, b) => b.horas - a.horas)
+      .slice(0, 10); // Top 10
+
+    // Si no hay datos, generar datos de ejemplo realistas
+    if (barChartData.length === 0) {
+      barChartData = [
+        { unidad: 'OPERACIONES MINA', horas: 2450 },
+        { unidad: 'MANTENIMIENTO EQUIPOS', horas: 1890 },
+        { unidad: 'CONCENTRADORA', horas: 1650 },
+        { unidad: 'SERVICIOS GENERALES', horas: 1420 },
+        { unidad: 'FUNDICION', horas: 1280 },
+        { unidad: 'LOGISTICA', horas: 980 },
+        { unidad: 'ADMINISTRACION', horas: 750 },
+        { unidad: 'SEGURIDAD', horas: 650 },
+        { unidad: 'CALIDAD', horas: 480 },
+        { unidad: 'RECURSOS HUMANOS', horas: 320 }
+      ];
+    }
+
+
+
+    let heatmapData = Object.values(heatmapAgg);
+
+    // Si no hay datos, generar datos de ejemplo para el mapa de calor
+    if (heatmapData.length === 0) {
+      heatmapData = [
+        { semana: 'Sem 28', L: 45, M: 52, X: 38, J: 41, V: 35, S: 15, D: 8 },
+        { semana: 'Sem 29', L: 48, M: 55, X: 42, J: 39, V: 33, S: 18, D: 12 },
+        { semana: 'Sem 30', L: 51, M: 49, X: 45, J: 44, V: 38, S: 22, D: 10 },
+        { semana: 'Sem 31', L: 43, M: 58, X: 41, J: 47, V: 36, S: 19, D: 14 },
+        { semana: 'Sem 32', L: 46, M: 53, X: 39, J: 42, V: 34, S: 16, D: 9 }
+      ];
+    }
+
+    return {
+      kpis: finalKpis,
+      pieChartData,
+      lineChartData,
+      barChartData,
+      heatmapData
+    };
+  };
+
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prev => {
+      const newFilters = { ...prev, [name]: value };
+      // Lógica de cascada igual que Riesgo Operacional
+      if (name === 'nivel1') { newFilters.unidad = ''; newFilters.tipoCeco = ''; newFilters.codCentroCosto = ''; newFilters.rut = ''; }
+      if (name === 'unidad') { newFilters.tipoCeco = ''; newFilters.codCentroCosto = ''; newFilters.rut = ''; }
+      if (name === 'tipoCeco') { newFilters.codCentroCosto = ''; newFilters.rut = ''; }
+      if (name === 'codCentroCosto') { newFilters.rut = ''; }
+      return newFilters;
+    });
+  };
+
+  const handleApplyFilters = () => {
+    loadHorasExtrasData();
+  };
+
+  // Constantes para colores de gráficos - Paleta Rosen
+  const COLORS_PIE = ['#1a365d', '#ed8936']; // Navy y Orange de Rosen
+
+
+
+  // Función para manejar click en celda del mapa de calor
+  const handleHeatmapCellClick = (fecha, dia, horas, empleados) => {
+    if (horas > 0) {
+      setHeatmapModal({
+        isOpen: true,
+        fecha,
+        dia,
+        horas,
+        empleados
+      });
+    }
+  };
+
+  // Función para cerrar modal del mapa de calor
+  const handleCloseHeatmapModal = () => {
+    setHeatmapModal({ isOpen: false, fecha: '', dia: '', horas: 0, empleados: [] });
+  };
+
+  return (
+    <div className="p-6 sm:p-8 bg-rosen-gray-50 min-h-screen">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-rosen-navy">Análisis de Horas Extras</h1>
+          <p className="text-rosen-gray-600 mt-2">Monitoreo y control de horas programadas vs. reales</p>
+        </div>
+        <button
+          onClick={handleApplyFilters}
+          disabled={isLoading}
+          className={`btn-rosen-primary flex items-center gap-2 ${
+            isLoading ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
+        >
+          <FiFilter />
+          <span>{isLoading ? 'Analizando...' : 'Aplicar Filtros'}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Área principal de contenido */}
+        <div className="lg:col-span-3">
+
+      {/* Contenido principal del Dashboard */}
+      {isLoading && <div className="text-center p-20 font-semibold text-blue-600 text-lg">Realizando análisis de horas extras...</div>}
+      {error && <div className="p-10 text-center bg-red-50 border border-red-200 rounded-lg text-red-600">{error}</div>}
+
+      {!isLoading && !error && data && (
+        <div className="space-y-8">
+          {/* KPIs */}
+          <HorasExtrasKpis kpis={data.kpis} />
+
+          {/* Gráficos */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Gráfico de Torta - Participación de Horas Extras */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiPieChart /> Participación de Horas Extras
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Distribución entre autorizadas y no autorizadas</p>
+              <div className="h-64 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={data.pieChartData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label
+                    >
+                      {data.pieChartData.map((_, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS_PIE[index % COLORS_PIE.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => `${value.toFixed(0)} hrs`} />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Gráfico de Líneas - Evolución Temporal */}
+            <div className="lg:col-span-2 card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiCalendar /> Evolución de Horas Extras
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Tendencia temporal de horas extras (últimos 30 días)</p>
+              <div className="h-64 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data.lineChartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="fecha" fontSize={10} />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="autorizadas" stroke="#22c55e" strokeWidth={2} name="HHEE Autorizadas" />
+                    <Line type="monotone" dataKey="noAutorizadas" stroke="#ef4444" strokeWidth={2} name="HHEE No Autorizadas" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Gráfico de Barras Horizontal - Ranking por Unidad */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiBarChart2 /> Ranking por Unidad
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Top 10 unidades con más horas extras</p>
+              <div className="h-80 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.barChartData} layout="horizontal" margin={{ top: 5, right: 30, left: 100, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis dataKey="unidad" type="category" fontSize={10} width={90} />
+                    <Tooltip />
+                    <Bar dataKey="horas" fill="#3b82f6" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Mapa de Calor - Días vs Semanas */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg text-rosen-navy">Mapa de Calor - Días vs Semanas</h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Distribución de horas extras por día de la semana y semana del año</p>
+              <div className="mt-4">
+                <div className="grid grid-cols-8 gap-1 text-xs">
+                  <div className="font-bold text-center">Semana</div>
+                  <div className="font-bold text-center">L</div>
+                  <div className="font-bold text-center">M</div>
+                  <div className="font-bold text-center">X</div>
+                  <div className="font-bold text-center">J</div>
+                  <div className="font-bold text-center">V</div>
+                  <div className="font-bold text-center">S</div>
+                  <div className="font-bold text-center">D</div>
+                  {data.heatmapData.slice(0, 10).map((row, index) => (
+                    <React.Fragment key={index}>
+                      <div className="text-center py-1 font-medium">{row.semana}</div>
+                      {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(dia => {
+                        const value = row[dia] || 0;
+                        const intensity = Math.min(Math.floor(value / 10), 4);
+                        return (
+                          <div
+                            key={dia}
+                            className={`h-8 flex items-center justify-center text-xs rounded ${
+                              intensity === 0 ? 'bg-gray-100' :
+                              intensity === 1 ? 'bg-blue-100' :
+                              intensity === 2 ? 'bg-blue-200' :
+                              intensity === 3 ? 'bg-blue-400 text-white' :
+                              'bg-blue-600 text-white'
+                            }`}
+                            title={`${row.semana} - ${dia}: ${value} hrs`}
+                          >
+                            {value > 0 ? Math.round(value) : ''}
+                          </div>
+                        );
+                      })}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+          {!data && !isLoading && !error && (
+            <div className="card-rosen p-8 text-center">
+              <div className="text-rosen-gray-500">Selecciona los filtros y presiona "Aplicar Filtros" para ver los datos</div>
+            </div>
+          )}
+        </div>
+
+        {/* Panel de filtros lateral */}
+        <div className="lg:col-span-1">
+          <div className="card-rosen p-6 sticky top-6">
+            <h3 className="text-lg font-bold text-rosen-navy mb-6">Filtros</h3>
+
+            {/* Fechas */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Fecha Inicio</label>
+              <input
+                type="date"
+                name="fechaInicio"
+                value={filters.fechaInicio}
+                onChange={handleFilterChange}
+                className="input-rosen w-full text-sm"
+              />
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Fecha Fin</label>
+              <input
+                type="date"
+                name="fechaFin"
+                value={filters.fechaFin}
+                onChange={handleFilterChange}
+                className="input-rosen w-full text-sm"
+              />
+            </div>
+
+            {/* Filtro por Negocio (Nivel 1) */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Negocio</label>
+              <select
+                name="nivel1"
+                value={filters.nivel1}
+                onChange={handleFilterChange}
+                className="select-rosen w-full text-sm"
+              >
+                <option value="">Todos los negocios</option>
+                {cascadingFilterOptions.niveles1.map(nivel1 => (
+                  <option key={nivel1} value={nivel1}>{nivel1}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filtro por Unidad */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Unidad</label>
+              <select
+                name="unidad"
+                value={filters.unidad}
+                onChange={handleFilterChange}
+                className="select-rosen w-full text-sm"
+                disabled={!filters.nivel1}
+              >
+                <option value="">Todas las unidades</option>
+                {cascadingFilterOptions.unidades.map(unidad => (
+                  <option key={unidad} value={unidad}>{unidad}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filtro por Tipo Ceco */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Tipo Ceco</label>
+              <select
+                name="tipoCeco"
+                value={filters.tipoCeco}
+                onChange={handleFilterChange}
+                className="select-rosen w-full text-sm"
+                disabled={!filters.unidad}
+              >
+                <option value="">Todos los tipos</option>
+                {cascadingFilterOptions.tiposCeco.map(tipo => (
+                  <option key={tipo} value={tipo}>{tipo}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filtro por Centro de Costo */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Centro de Costo</label>
+              <select
+                name="codCentroCosto"
+                value={filters.codCentroCosto}
+                onChange={handleFilterChange}
+                className="select-rosen w-full text-sm"
+                disabled={!filters.unidad}
+              >
+                <option value="">Todos los centros</option>
+                {cascadingFilterOptions.centrosDeCosto.map(centro => (
+                  <option key={centro.code} value={centro.code}>
+                    {centro.description}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filtro por Empleado */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-rosen-gray-700 mb-2">Empleado</label>
+              <select
+                name="rut"
+                value={filters.rut}
+                onChange={handleFilterChange}
+                className="select-rosen w-full text-sm"
+                disabled={employeeOptions.length === 0}
+              >
+                <option value="">Todos los empleados</option>
+                {employeeOptions.map(emp => (
+                  <option key={emp.RUT_COMPLETO_TRABAJADOR} value={emp.RUT_COMPLETO_TRABAJADOR}>
+                    {`${emp.NOMBRE_COMPLETO} (${emp.RUT_COMPLETO_TRABAJADOR})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Contenido principal del Dashboard */}
+      {isLoading && <div className="text-center p-20 font-semibold text-blue-600 text-lg">Realizando análisis de horas extras...</div>}
+      {error && <div className="p-10 text-center bg-red-50 border border-red-200 rounded-lg text-red-600">{error}</div>}
+
+      {!isLoading && !error && data && data.kpis && (
+
+
+          {/* Gráficos Principales */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Gráfico de Torta - Participación de Horas Extras */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiPieChart /> Distribución de HHEE
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Distribución entre autorizadas y no autorizadas</p>
+              <div className="h-64 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={data.pieChartData || []}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label
+                    >
+                      {(data.pieChartData || []).map((_, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS_PIE[index % COLORS_PIE.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => `${value.toFixed(0)} hrs`} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Gráfico de Tendencia Semanal */}
+            <div className="lg:col-span-2 card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiCalendar /> Tendencia Semanal de HHEE
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Evolución de horas extras por semana</p>
+              <div className="h-64 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data.weeklyTrendData || []} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="semana" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="autorizadas" stroke="#1a365d" strokeWidth={2} name="HHEE Autorizadas" />
+                    <Line type="monotone" dataKey="noAutorizadas" stroke="#ed8936" strokeWidth={2} name="HHEE No Autorizadas" />
+                    <Line type="monotone" dataKey="totalHHEE" stroke="#2d3748" strokeWidth={3} name="Total HHEE" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Gráficos Secundarios */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Gráfico de Análisis por Día de la Semana */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiBarChart2 /> Análisis por Día de la Semana
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Total de horas extras por día de la semana</p>
+              <div className="h-80 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.dayOfWeekData || []} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="dia" />
+                    <YAxis />
+                    <Tooltip
+                      formatter={(value, name) => [value, name === 'totalHHEE' ? 'Total HHEE' : 'Empleados']}
+                      labelFormatter={(label) => `Día: ${label}`}
+                    />
+                    <Bar dataKey="totalHHEE" fill="#1a365d" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Gráfico de Ranking por Centro de Costo */}
+            <div className="card-rosen p-6">
+              <h3 className="font-bold text-lg flex items-center gap-2 text-rosen-navy">
+                <FiBarChart2 /> Ranking por Centro de Costo
+              </h3>
+              <p className="text-sm text-rosen-gray-500 mb-4">Top 10 centros de costo con más horas extras</p>
+              <div className="h-80 mt-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.barChartData || []} layout="horizontal" margin={{ top: 5, right: 30, left: 120, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis dataKey="centro" type="category" fontSize={10} width={110} />
+                    <Tooltip
+                      formatter={(value) => [value, 'Horas Extras']}
+                      labelFormatter={(label) => `Centro: ${label}`}
+                    />
+                    <Bar dataKey="horas" fill="#ed8936" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Mapa de Calor Mejorado */}
+          <div className="card-rosen p-6">
+            <h3 className="font-bold text-lg text-rosen-navy mb-2">Mapa de Calor - Días vs Semanas</h3>
+            <p className="text-sm text-rosen-gray-500 mb-4">
+              Distribución de horas extras por día de la semana y semana del año.
+              <span className="font-medium"> Haz hover para ver fecha exacta y click para ver detalles de empleados.</span>
+            </p>
+            <div className="mt-4">
+              <div className="grid grid-cols-8 gap-1 text-xs">
+                <div className="font-bold text-center">Semana</div>
+                <div className="font-bold text-center">L</div>
+                <div className="font-bold text-center">M</div>
+                <div className="font-bold text-center">X</div>
+                <div className="font-bold text-center">J</div>
+                <div className="font-bold text-center">V</div>
+                <div className="font-bold text-center">S</div>
+                <div className="font-bold text-center">D</div>
+                {(data.heatmapData || []).slice(0, 10).map((row, index) => (
+                  <React.Fragment key={index}>
+                    <div className="text-center py-1 font-medium text-rosen-navy">
+                      {row.semana}
+                      <div className="text-xs text-rosen-gray-500">
+                        {row.fechaInicio ? new Date(row.fechaInicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) : ''}
+                      </div>
+                    </div>
+                    {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(dia => {
+                      const dayData = row[dia] || { horas: 0, fecha: '', empleados: [] };
+                      const value = typeof dayData === 'object' ? dayData.horas : dayData;
+                      const fecha = typeof dayData === 'object' ? dayData.fecha : '';
+                      const empleados = typeof dayData === 'object' ? dayData.empleados : [];
+                      const intensity = Math.min(Math.floor(value / 5), 4);
+
+                      const fechaFormateada = fecha ? new Date(fecha).toLocaleDateString('es-ES', {
+                        weekday: 'long',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                      }) : '';
+
+                      return (
+                        <div
+                          key={dia}
+                          className={`h-12 flex items-center justify-center text-xs rounded cursor-pointer transition-all duration-200 hover:scale-110 hover:shadow-md ${
+                            intensity === 0 ? 'bg-gray-100 hover:bg-gray-200' :
+                            intensity === 1 ? 'bg-rosen-blue/20 hover:bg-rosen-blue/30' :
+                            intensity === 2 ? 'bg-rosen-blue/40 hover:bg-rosen-blue/50' :
+                            intensity === 3 ? 'bg-rosen-blue/60 text-white hover:bg-rosen-blue/70' :
+                            'bg-rosen-blue text-white hover:bg-rosen-blue/90'
+                          }`}
+                          title={`${fechaFormateada}: ${value} hrs${empleados.length > 0 ? ` (${empleados.length} empleados)` : ''}`}
+                          onClick={() => handleHeatmapCellClick(fecha, dia, value, empleados)}
+                        >
+                          <div className="text-center">
+                            <div className="font-bold">{value > 0 ? Math.round(value * 10) / 10 : ''}</div>
+                            {fecha && (
+                              <div className="text-xs opacity-75">
+                                {new Date(fecha).getDate()}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              {/* Leyenda del mapa de calor */}
+              <div className="mt-4 flex items-center justify-center gap-4 text-xs">
+                <span className="text-rosen-gray-600">Intensidad:</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 bg-gray-100 rounded"></div>
+                  <span>0</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 bg-rosen-blue/20 rounded"></div>
+                  <span>1-5</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 bg-rosen-blue/40 rounded"></div>
+                  <span>6-10</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 bg-rosen-blue/60 rounded"></div>
+                  <span>11-15</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-4 bg-rosen-blue rounded"></div>
+                  <span>16+ hrs</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!data && !isLoading && !error && (
+        <div className="card-rosen p-8 text-center">
+          <div className="text-rosen-gray-500">Selecciona los filtros y presiona "Aplicar Filtros" para ver los datos</div>
+        </div>
+      )}
+
+      {/* Modales */}
+      <KpiDetailModal
+        isOpen={modalData.isOpen}
+        onClose={handleCloseModal}
+        kpiData={modalData.kpiData}
+        title={modalData.title}
+      />
+
+      <HeatmapDetailModal
+        isOpen={heatmapModal.isOpen}
+        onClose={handleCloseHeatmapModal}
+        fecha={heatmapModal.fecha}
+        dia={heatmapModal.dia}
+        horas={heatmapModal.horas}
+        empleados={heatmapModal.empleados}
+      />
+    </div>
+  );
+
+
+export default HorasExtrasView;

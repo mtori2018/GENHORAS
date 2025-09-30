@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paleta de Colores Rosen - Demo</title>
+    <link rel="stylesheet" href="../index.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: var(--rosen-snow);
+        }
+        
+        .palette-section {
+            margin-bottom: 40px;
+        }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .color-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+        }
+        
+        .color-swatch {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .color-info {
+            padding: 12px;
+        }
+        
+        .color-name {
+            font-weight: 600;
+            color: var(--rosen-charcoal);
+            margin-bottom: 4px;
+        }
+        
+        .color-value {
+            font-size: 12px;
+            color: var(--rosen-steel);
+            font-family: monospace;
+        }
+        
+        .component-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .demo-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+        }
+        
+        .badge-demo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .button-demo {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="rosen-title-2 text-rosen-charcoal">Paleta de Colores Rosen</h1>
+    <p class="text-rosen-steel">Sistema de diseño profesional inspirado en la industria maderera y la elegancia corporativa.</p>
+
+    <!-- Colores Base -->
+    <div class="palette-section">
+        <h2 class="rosen-title-4 text-rosen-charcoal">Colores Base Corporativos</h2>
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-charcoal);">Charcoal</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Charcoal</div>
+                    <div class="color-value">#2C3E50</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-slate);">Slate</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Slate</div>
+                    <div class="color-value">#34495E</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-steel);">Steel</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Steel</div>
+                    <div class="color-value">#5D6D7E</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-silver); color: var(--rosen-charcoal);">Silver</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Silver</div>
+                    <div class="color-value">#85929E</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colores Funcionales -->
+    <div class="palette-section">
+        <h2 class="rosen-title-4 text-rosen-charcoal">Colores Funcionales</h2>
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-forest);">Forest</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Forest</div>
+                    <div class="color-value">#27AE60</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-sapphire);">Sapphire</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Sapphire</div>
+                    <div class="color-value">#3498DB</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-crimson);">Crimson</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Crimson</div>
+                    <div class="color-value">#E74C3C</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-amber);">Amber</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Amber</div>
+                    <div class="color-value">#F39C12</div>
+                </div>
+            </div>
+            <div class="color-card">
+                <div class="color-swatch" style="background: var(--rosen-amethyst);">Amethyst</div>
+                <div class="color-info">
+                    <div class="color-name">Rosen Amethyst</div>
+                    <div class="color-value">#9B59B6</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Componentes Demo -->
+    <div class="palette-section">
+        <h2 class="rosen-title-4 text-rosen-charcoal">Componentes en Acción</h2>
+        <div class="component-demo">
+            <div class="demo-card">
+                <h3 class="rosen-title-5 text-rosen-charcoal">Badges</h3>
+                <div class="badge-demo">
+                    <span class="badge-rosen-success">Temprano</span>
+                    <span class="badge-rosen-info">Puntual</span>
+                    <span class="badge-rosen-error">Tarde</span>
+                    <span class="badge-rosen-warning">Advertencia</span>
+                    <span class="badge-rosen-purple">Extra</span>
+                </div>
+            </div>
+            
+            <div class="demo-card">
+                <h3 class="rosen-title-5 text-rosen-charcoal">Botones</h3>
+                <div class="button-demo">
+                    <button class="btn-rosen-primary">Primario</button>
+                    <button class="btn-rosen-secondary">Secundario</button>
+                </div>
+            </div>
+            
+            <div class="demo-card">
+                <h3 class="rosen-title-5 text-rosen-charcoal">Estados</h3>
+                <div class="success-rosen" style="margin-bottom: 8px;">
+                    ✅ Estado de éxito
+                </div>
+                <div class="error-rosen" style="margin-bottom: 8px;">
+                    ❌ Estado de error
+                </div>
+                <div class="warning-rosen" style="margin-bottom: 8px;">
+                    ⚠️ Estado de advertencia
+                </div>
+                <div class="info-rosen">
+                    ℹ️ Estado informativo
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="palette-section">
+        <h2 class="rosen-title-4 text-rosen-charcoal">Características de la Nueva Paleta</h2>
+        <div class="card-rosen" style="padding: 20px;">
+            <ul style="color: var(--rosen-steel); line-height: 1.6;">
+                <li><strong>Colores Mate:</strong> Sin saturación excesiva, más elegantes y profesionales</li>
+                <li><strong>Inspiración Industrial:</strong> Refleja la conexión con la industria maderera</li>
+                <li><strong>Gradientes Sutiles:</strong> Transiciones suaves que agregan profundidad</li>
+                <li><strong>Contraste Optimizado:</strong> Cumple con estándares de accesibilidad WCAG</li>
+                <li><strong>Versatilidad:</strong> Funciona en diferentes contextos y aplicaciones</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

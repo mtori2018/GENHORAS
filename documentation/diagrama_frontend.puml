@@ -1,0 +1,159 @@
+@startuml
+!theme materia
+title Arquitectura Frontend — GENHORA (React + Vite)
+
+skinparam componentStyle rectangle
+skinparam wrapWidth 220
+skinparam maxMessageSize 200
+skinparam rectangle {
+  RoundCorner 12
+}
+
+actor "Usuario" as User
+
+package "App Shell" {
+  rectangle "App.tsx\n- Monta Providers\n- ErrorBoundary\n- Layout (Header/Sidebar)" as App
+  rectangle "Router\n(React Router)" as Router
+  rectangle "ErrorBoundary" as ErrorBoundary
+  rectangle "Layout\n(Header, Sidebar, Main)" as Layout
+}
+
+package "Providers / Context" {
+  rectangle "ThemeProvider" as Theme
+  rectangle "Query/Data Provider\n(React Query / SWR)" as DataProvider
+  rectangle "FiltersContext\n(negocio, fechas, etc.)" as FiltersCtx
+}
+
+package "Views (Pages)" {
+  rectangle "PuntualidadView" as PuntualidadView
+  rectangle "HorasExtrasView" as HorasExtrasView
+}
+
+package "Features" {
+  package "Puntualidad" {
+    rectangle "HeatmapLlegadas\n(Recharts/Canvas)" as Heatmap
+    rectangle "TopTardiosChart\n(Recharts)" as TopTardios
+  }
+  package "Horas Extras" {
+    rectangle "HorasExtrasDashboard\n(KPIs, gráficos, tablas)" as HEDashboard
+  }
+}
+
+package "Shared UI Components" as SharedUI {
+  rectangle "LoadingSkeleton\n(Suspense fallback)" as LoadingSkeleton
+  rectangle "PdfButton\n(html2canvas + jsPDF)" as PdfButton
+  rectangle "DateRangePicker" as DateRangePicker
+  rectangle "BusinessSelect" as BusinessSelect
+  rectangle "Toast/Alerts" as Toasts
+}
+
+package "Hooks & Utils" {
+  rectangle "usePuntualidadData\n(consulta + cache + mapeo DTO)" as usePuntualidadData
+  rectangle "useHorasExtrasData" as useHorasExtrasData
+  rectangle "useWebWorker\n(bridge postMessage)" as useWebWorker
+  rectangle "useFilters\n(URL ↔ Context)" as useFilters
+  rectangle "utils/*\n(format, parse, etc.)" as Utils
+}
+
+package "Data Layer" {
+  rectangle "analysisApi.ts\n(fetch/axios, retry,\ninterceptores, auth)" as analysisApi
+  rectangle "Data Cache\n(React Query/SWR)" as DataCache <<Cache>>
+  rectangle "Mappers & Types\n(Models/DTOs)" as Mappers
+}
+
+package "Web Workers" {
+  rectangle "puntualidadWorker.js\n(agregaciones pesadas)" as puntualidadWorker
+}
+
+cloud "Backend API\n/ api/puntualidad\n/ api/horas-extra" as Backend
+
+' ========= Relaciones App/Core =========
+User --> App
+App --> Theme
+App --> DataProvider
+App --> FiltersCtx
+App --> ErrorBoundary
+App --> Router
+App --> Layout
+
+Router --> PuntualidadView
+Router --> HorasExtrasView
+
+Layout --> DateRangePicker
+Layout --> BusinessSelect
+Layout --> Toasts
+
+' ========= Relaciones de las Views =========
+PuntualidadView --> Heatmap
+PuntualidadView --> TopTardios
+PuntualidadView --> PdfButton
+PuntualidadView --> LoadingSkeleton
+PuntualidadView --> useFilters
+
+HorasExtrasView --> HEDashboard
+HorasExtrasView --> PdfButton
+HorasExtrasView --> LoadingSkeleton
+HorasExtrasView --> useFilters
+
+' ========= Flujo de datos Puntualidad =========
+Heatmap --> usePuntualidadData : "1) requiere datos"
+TopTardios --> usePuntualidadData : " "
+
+' Hooks ↔ Filtros
+usePuntualidadData --> useFilters : "lee filtros (negocio, fechas)"
+useHorasExtrasData --> useFilters : " "
+
+' Cache-first
+usePuntualidadData --> DataCache : "2) consulta cache (key por filtros)"
+DataCache --> usePuntualidadData : "hit → data"
+
+' Miss → API
+usePuntualidadData --> analysisApi : "3) fetch (miss)"
+analysisApi --> Backend : "GET /api/puntualidad{filtros}"
+Backend --> analysisApi : "JSON"
+analysisApi --> Mappers : "DTO → Model"
+Mappers --> DataCache : "4) write cache"
+DataCache --> usePuntualidadData : "5) data"
+
+' ========= Horas Extra (análogo) =========
+HEDashboard --> useHorasExtrasData
+useHorasExtrasData --> DataCache
+useHorasExtrasData --> analysisApi
+analysisApi --> Backend : "GET /api/horas-extra{filtros}"
+Backend --> analysisApi
+analysisApi --> Mappers
+Mappers --> DataCache
+DataCache --> useHorasExtrasData
+
+' ========= Web Worker =========
+usePuntualidadData --> useWebWorker : "opcional: postprocesado"
+useWebWorker --> puntualidadWorker : "spawn / message"
+puntualidadWorker --> useWebWorker : "result"
+useWebWorker --> usePuntualidadData : "estado procesado"
+
+' ========= PDF =========
+PdfButton --> PuntualidadView : "captura sección"
+PdfButton --> HorasExtrasView : "captura sección"
+PdfButton --> Utils : "html2canvas/jsPDF helpers"
+
+' ========= Notas =========
+note right of useFilters
+  Sincroniza filtros con:
+  - URLSearchParams (deep-link)
+  - FiltersContext (UI)
+end note
+
+note right of DataCache
+  Estrategia: stale-while-revalidate,
+  claves por (endpoint, filtros),
+  reintentos y cancelación en vuelo
+end note
+
+note bottom of PdfButton
+  Exporta a PDF sin cortes:
+  - padding y escala por página
+  - espera de fuentes/imágenes
+  - modo paisaje A4
+end note
+
+@enduml

@@ -1,0 +1,38 @@
+\chapter{Resumen del Proyecto}
+
+\section{Descripción General}
+El proyecto GENHORA es una solución de software integral, concebida como una plataforma de Business Intelligence (BI) avanzada, dedicada a la gestión, análisis y visualización de datos de asistencia y rendimiento laboral. Su objetivo primordial es transformar los registros brutos de marcaciones y horarios en información estratégica y accionable. La aplicación permite a los usuarios clave, como supervisores, gerentes de área y personal de recursos humanos, obtener una visión centralizada y en tiempo real del comportamiento de los empleados en relación con su puntualidad, cumplimiento de horarios y la gestión de horas extraordinarias. Esto facilita la identificación de tendencias, la detección de anomalías y el soporte a la toma de decisiones informadas para la optimización de la productividad y la gestión del talento.
+
+\section{Objetivos Principales}
+Los objetivos estratégicos de GENHORA incluyen:
+\begin{itemize}
+    \item \textbf{Centralización y Consolidación de Datos:} Establecer un repositorio unificado para todos los datos de asistencia, integrando diversas fuentes para una visión holística.
+    \item \textbf{Análisis Profundo y Visualización Interactiva:} Proporcionar herramientas analíticas robustas, incluyendo dashboards personalizables, gráficos dinámicos (ej. heatmaps de puntualidad, tendencias de horas extra) y reportes detallados que permitan explorar patrones y anomalías.
+    \item \textbf{Soporte a la Toma de Decisiones Estratégicas:} Ofrecer métricas clave de rendimiento (KPIs) y análisis predictivos (si aplica) para empoderar a la gerencia en la formulación de estrategias de gestión de personal y optimización operativa.
+    \item \textbf{Mejora de la Eficiencia Operativa:} Contribuir a la identificación de áreas de mejora en la puntualidad y la gestión del tiempo, lo que se traduce en una mayor eficiencia y reducción de costos operativos.
+    \item \textbf{Experiencia de Usuario Intuitiva:} Diseñar una interfaz de usuario (UI) moderna y fácil de usar que garantice una alta adoptabilidad y minimice la curva de aprendizaje.
+\end{itemize}
+
+\section{Tecnologías Clave Utilizadas}
+GENHORA se construye sobre una arquitectura moderna y escalable, utilizando las siguientes tecnologías principales:
+\begin{itemize}
+    \item \textbf{Backend (API RESTful):}
+    \begin{itemize}
+        \item \textbf{Lenguaje:} JavaScript (Node.js).
+        \item \textbf{Framework:} Express.js, para la construcción de una API RESTful robusta, eficiente y modular.
+        \item \textbf{Gestión de Datos:} Módulos de acceso a datos (`repositories`) y lógica de negocio (`services`) para interactuar con la base de datos y procesar la información.
+    \end{itemize}
+    \item \textbf{Frontend (Aplicación Web):}
+    \begin{itemize}
+        \item \textbf{Librería:} React.js, para la construcción de interfaces de usuario dinámicas y reactivas.
+        \item \textbf{Herramienta de Build:} Vite, para un desarrollo rápido y optimizado.
+        \item \textbf{Estilos:} Tailwind CSS, para un diseño responsivo y altamente personalizable.
+        \item \textbf{Visualización de Datos:} Librerías de gráficos avanzadas (ej. Chart.js, Recharts) para la representación visual de KPIs.
+        \item \textbf{Procesamiento en Segundo Plano:} Web Workers, para ejecutar cálculos complejos sin bloquear el hilo principal de la UI.
+    \end{itemize}
+    \item \textbf{Base de Datos:}
+    \begin{itemize}
+        \item \textbf{Tipo:} (Especificar el tipo de base de datos, ej. SQL Server, PostgreSQL, MySQL), para el almacenamiento persistente y estructurado de los datos de empleados, marcaciones, horarios, etc.
+        \item \textbf{Conectividad:} Controladores y configuraciones específicas para asegurar una conexión eficiente y segura.
+    \end{itemize}
+\end{itemize}

@@ -1,0 +1,103 @@
+@startuml
+!theme materia
+title Diagrama de Secuencia — Consulta de Puntualidad (mejorado)
+
+autonumber
+
+actor Usuario as User
+participant "UI (React Views)" as UI
+participant "FiltersContext / URL" as Filters
+participant "Data Layer\n(React Query + API Client)" as Data
+participant "Reverse Proxy / WAF\n(Nginx)" as Proxy
+participant "API (Express Routes)" as API
+participant "Middlewares\n(Auth, Validate, RateLimit)" as MW
+participant "Service\n(puntualidad.service)" as Svc
+participant "Cache (Redis)" as Cache
+participant "Repository\n(genhoras.repo)" as Repo
+database "Base de Datos\n(Oracle/SQL Server)" as DB
+participant "DTO Mapper\n(PuntualidadDTO)" as DTO
+participant "Web Worker (opcional)" as WW
+
+User -> UI : Selecciona filtros (fecha, negocio, etc.)
+activate UI
+UI -> Filters : Actualiza estado + URL (deep-link)
+UI -> Data : Trigger query (key={endpoint,filtros})
+activate Data
+
+alt Cache frontend HIT (stale-while-revalidate)
+Data --> UI : Data desde caché
+else MISS
+Data -> Proxy : GET /api/puntualidad?... (Authorization: Bearer ...)
+activate Proxy
+Proxy -> API : Forward HTTPS
+activate API
+API -> MW : Pipeline middlewares
+MW --> API : OK (claims válidos, filtros válidos)
+
+API -> Cache : GET key={puntualidad:filtros}
+activate Cache
+alt Cache backend HIT
+Cache --> API : payload cacheado
+deactivate Cache
+else MISS
+deactivate Cache
+API -> Svc : obtener puntualidad
+activate Svc
+Svc -> Repo : build query + binds
+activate Repo
+Repo -> DB : SELECT ... WHERE fecha BETWEEN :inicio AND :fin
+activate DB
+DB --> Repo : rows
+deactivate DB
+Repo --> Svc : rows
+deactivate Repo
+Svc -> DTO : calcular KPIs, mapear DTO
+activate DTO
+DTO --> Svc : dto
+deactivate DTO
+Svc -> Cache : SET key (TTL=10m)
+Cache --> Svc : ok
+deactivate Svc
+API --> Proxy : 200 JSON (ETag)
+deactivate API
+Proxy --> Data : JSON
+deactivate Proxy
+end
+
+Data --> UI : setState(data)
+deactivate Data
+
+opt Post-procesamiento pesado
+UI -> WW : postMessage(rows/DTO)
+activate WW
+WW --> UI : resultados agregados
+deactivate WW
+end
+
+UI --> User : Renderiza gráficos/tablas
+deactivate UI
+
+== Errores y cancelación ==
+... Usuario cambia filtros rápidamente ...
+UI -> Data : invalidate queries / cancel fetch en vuelo
+
+alt Error de validación / rate limit / timeout
+API --> Proxy : 4xx/5xx (error estándar)
+Proxy --> Data : payload error
+Data --> UI : onError() -> Toast/Retry
+UI --> User : Muestra error y opción reintento
+end
+
+note right of Cache
+  Clave cache:
+  puntualidad:{negocio}:{cecos}:{inicio}:{fin}:{dimension}
+end note
+
+note bottom of Data
+  Estrategia frontend:
+  stale-while-revalidate,
+  reintentos exponenciales,
+  dedupe por clave,
+  cancelación con AbortController
+end note
+@enduml
